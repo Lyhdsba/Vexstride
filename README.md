@@ -66,7 +66,7 @@ moon run runner -- report plan.json results.csv > report.html
 
 Files are read only. Redirect stdout to save outputs. Keep outputs separate from inputs: shell redirection can truncate a file before the command reads it. CLI diagnostics do not echo file paths. Use a UTF-8 terminal; Windows PowerShell 5 redirection may need explicit UTF-8 handling.
 
-The [exchange contract](handbook/exchange.md) defines encoding, limits, identities and exit codes. There is also a [tested MoonBit quick start](README.mbt.md). Registry publication is pending; local source use is currently verified.
+The [exchange contract](handbook/exchange.md) defines encoding, limits, identities and exit codes. There is also a [tested MoonBit quick start](README.mbt.md). For downstream installation and a standalone library example, see [Using Vexstride from another module](https://github.com/Lyhdsba/Vexstride/blob/main/consumer/README.md).
 
 ## Interpret the result
 
