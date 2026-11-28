@@ -54,6 +54,10 @@ The local changes passed formatting, strict check/build/test across Wasm, Wasm-G
 
 On 2026-11-28, `moon package` built `Lyhdsba/vexstride@0.1.0`. The extracted ZIP contained one module with the library, CLI, runnable studies and Apache-2.0 license. Repository identity tooling and the contest application were excluded. From the extracted archive, formatting, strict check/build/test on Wasm, Wasm-GC and JavaScript (22 tests each), all three CLI studies and the 13-factor SALib comparison passed. The price × quantity consumer also passed using the extracted module as its workspace dependency.
 
+## Mooncakes release
+
+Mooncakes accepted the 0.1.0 package from commit `c706add`. In a fresh directory outside the checkout, Moon downloaded `Lyhdsba/vexstride@0.1.0` from the registry. Strict checking and the price × quantity consumer run passed. The dependency tree resolved Vexstride 0.1.0 and moonbitlang/x 0.5.5.
+
 ## Open verification items
 
-Mooncakes publication and a registry-installed consumer are pending. The [contest application](https://github.com/Lyhdsba/Vexstride/blob/main/Vexstride-%E7%94%B3%E6%8A%A5%E4%B9%A6.md) records the owner's completed checks. The remaining owner review items are listed in the [development notes](../DEVELOPMENT.md). A real user's external-model trial remains open. No measured throughput, optimality, statistical coverage guarantee or production deployment is claimed.
+The [contest application](https://github.com/Lyhdsba/Vexstride/blob/main/Vexstride-%E7%94%B3%E6%8A%A5%E4%B9%A6.md) records the owner's completed checks. The remaining owner review items are listed in the [development notes](../DEVELOPMENT.md). A real user's external-model trial remains open. No measured throughput, optimality, statistical coverage guarantee or production deployment is claimed.

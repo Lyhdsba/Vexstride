@@ -7,9 +7,9 @@ moon -C consumer check --deny-warn
 moon -C consumer run . --deny-warn
 ```
 
-It is a source-consumer check, not evidence of a registry release. After publication, verify the same consumer outside any enclosing workspace with a Mooncakes-resolved dependency.
+The source-consumer check uses the workspace dependency. The steps below use the Mooncakes release.
 
-## Try the registry dependency after publication
+## Try the published registry dependency
 
 Copy `moon.mod`, `moon.pkg` and `main.mbt` from this directory into a new directory outside the checkout. These three files declare the `Lyhdsba/vexstride@0.1.0` dependency and exercise it without workspace overrides.
 

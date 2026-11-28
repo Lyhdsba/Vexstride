@@ -23,6 +23,6 @@ The owner reports running the built-in spring example through result import and 
 - [x] The owner wrote the [project application](https://github.com/Lyhdsba/Vexstride/blob/main/Vexstride-%E7%94%B3%E6%8A%A5%E4%B9%A6.md), covering the implemented scope and three concrete scenarios.
 - [x] The owner authorized remote repository creation and the scheduled pushes.
 - [x] Remote CI passed on the published GitHub snapshot [6cb2a1d](https://github.com/Lyhdsba/Vexstride/actions/runs/42386801910).
-- [ ] The package has been published to Mooncakes and installed into an independent consumer.
+- [x] The package was published to Mooncakes and installed into an independent consumer. See the [validation record](handbook/validation.md).
 
 These items remain unchecked until their actions actually occur. Local tests and AI-assisted review do not substitute for them.
