@@ -6,7 +6,7 @@ Local verification on 2026-11-07 used moonc `0.10.20+65efd5b93`, Moon `0.1.20261
 
 | Check | Observed outcome |
 | --- | --- |
-| Strict check, build and test on Wasm, Wasm-GC and JavaScript | Passed; 21 tests on each computation target. The Wasm CLI is skipped on unsupported targets. |
+| Strict check, build and test on Wasm, Wasm-GC and JavaScript | Initial run: 21 tests on each computation target. The RC1 suite has 23 per target. The Wasm CLI is skipped on unsupported targets. |
 | Deterministic recurrence and Morris moves | Golden Park-Miller vector, single-factor coordinates, one-change-per-step and each-factor-once checks passed. |
 | Analytic summaries | Signed linear effects, quadratic mean/dispersion, cancellation, constant output and overflow checks passed. |
 | CSV and JSON | Quoting, line endings, round trips, duplicate keys, identity and non-finite-result checks passed. |
@@ -48,7 +48,7 @@ GitHub Actions passed on commit [6cb2a1d](https://github.com/Lyhdsba/Vexstride/a
 
 Added regression coverage for a physical grid that collapses under floating-point rounding and for reversed-order result batches. The CLI now rejects an aggregate row or text budget overrun while loading batches. The end-to-end check verifies that an over-budget request fails before the next file is opened.
 
-The local changes passed formatting, strict check/build/test across Wasm, Wasm-GC and JavaScript (22 tests per target), the three CLI workflows, the 13-factor SALib comparison, the separate source consumer and local package creation. The public CI run above applies to its published commit.
+The local changes passed formatting, strict check/build/test across Wasm, Wasm-GC and JavaScript (22 tests per target), the three CLI workflows, the 13-factor SALib comparison, the separate source consumer and local package creation. The [current public CI run](https://github.com/Lyhdsba/Vexstride/actions/runs/46112114124) includes these regressions.
 
 ## Release archive verification
 
@@ -57,6 +57,16 @@ On 2026-11-28, `moon package` built `Lyhdsba/vexstride@0.1.0`. The extracted ZIP
 ## Mooncakes release
 
 Mooncakes accepted the 0.1.0 package from commit `c706add`. In a fresh directory outside the checkout, Moon downloaded `Lyhdsba/vexstride@0.1.0` from the registry. Strict checking and the price × quantity consumer run passed. The dependency tree resolved Vexstride 0.1.0 and moonbitlang/x 0.5.5.
+
+## External CSV walkthrough
+
+The [README walkthrough](../README.md#bring-your-own-model) was replayed from a fresh clone of `ebc245e`. The linear score was calculated from the exported physical input values in a separate process. The CLI reported 48 missing IDs with exit code 3 after one batch, then `[]` after both. Merging the files in reverse order restored all 96 rows in plan order. The resulting signed effects were 6 and −12, with mean absolute effects of 6 and 12 and sample dispersion below `2e-15` for both factors. The HTML report was generated from the merged results.
+
+## MoonBit 1.0 RC1 verification
+
+The November 30 verification used moonc `1.0.0-rc1+3c0520448` and Moon `0.1.20261126`. The project uses the current process API for verification and identity scripts. JSON exchange retains its 16-container nesting limit and duplicate-key rejection. A regression checks both sides of the nesting boundary.
+
+Strict checks, builds and all 23 tests passed on Wasm, Wasm-GC and JavaScript. All three CLI studies, the 13-factor SALib comparison, the source consumer and local packaging passed. The independent consumer also passed against the published Mooncakes 0.1.0 dependency with RC1.
 
 ## Open verification items
 

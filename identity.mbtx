@@ -1,15 +1,15 @@
 ----
 import {
   "moonbitlang/core/async",
-  "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/env",
 }
 ----
 
 async fn read(program : String, arguments : Array[String]) -> String {
-  let output = @shell.Cmd(program, arguments).output()
-  if output.exit_code() != 0 { fail("identity check command failed; verify owner authentication") }
-  output.stdout().trim().to_owned()
+  let output = @process.Cmd(program, arguments).run(stdout=Collect, stderr=Collect)
+  if output.exit_code != 0 { fail("identity check command failed; verify owner authentication") }
+  output.stdout_text().trim().to_owned()
 }
 
 async fn main {

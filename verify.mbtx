@@ -1,7 +1,7 @@
 ----
 import {
   "moonbitlang/core/async",
-  "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/json",
   "moonbitlang/core/encoding/utf8",
@@ -9,11 +9,11 @@ import {
 ----
 
 async fn command(args : Array[String]) -> String {
-  let output = @shell.Cmd("moon", ["run", "runner", "--", ..args]).output()
-  if output.exit_code() != 0 {
-    fail("CLI command failed: \{args[0]} (exit \{output.exit_code()})")
+  let output = @process.Cmd("moon", ["run", "runner", "--", ..args]).run(stdout=Collect, stderr=Collect)
+  if output.exit_code != 0 {
+    fail("CLI command failed: \{args[0]} (exit \{output.exit_code})")
   }
-  output.stdout()
+  output.stdout_text()
 }
 
 async fn main {
@@ -41,43 +41,43 @@ async fn main {
     assert_eq(command(["merge", prefix + ".plan.json", prefix + ".results.csv"]), results)
     println("\{name}: \{expected_counts[i]} model evaluations, complete exchange and report verified")
   }
-  let missing_file = @shell.Cmd("moon", ["run", "runner", "--", "plan", directory + "/absent.json"]).output()
-  assert_eq(missing_file.exit_code(), 74)
-  assert_true(!missing_file.stderr().contains(directory))
-  let bad_usage = @shell.Cmd("moon", ["run", "runner", "--", "not-a-command"]).output()
-  assert_eq(bad_usage.exit_code(), 64)
-  assert_true(!bad_usage.stderr().contains("Users"))
+  let missing_file = @process.Cmd("moon", ["run", "runner", "--", "plan", directory + "/absent.json"]).run(stdout=Collect, stderr=Collect)
+  assert_eq(missing_file.exit_code, 74)
+  assert_true(!missing_file.stderr_text().contains(directory))
+  let bad_usage = @process.Cmd("moon", ["run", "runner", "--", "not-a-command"]).run(stdout=Collect, stderr=Collect)
+  assert_eq(bad_usage.exit_code, 64)
+  assert_true(!bad_usage.stderr_text().contains("Users"))
   let csv = @fs.read_text(directory + "/heat.results.csv")
   let lines = csv.split("\r\n").to_array()
   let partial = lines[0:lines.length() - 2].to_owned().map(s => s.to_owned()).join("\r\n") + "\r\n"
   @fs.write_text(directory + "/partial.csv", partial)
-  let missing = @shell.Cmd("moon", ["run", "runner", "--", "missing", directory + "/heat.plan.json", directory + "/partial.csv"]).output()
-  assert_eq(missing.exit_code(), 3)
-  guard @json.parse(missing.stdout()) is Array(absent) else { fail("invalid missing output") }
+  let missing = @process.Cmd("moon", ["run", "runner", "--", "missing", directory + "/heat.plan.json", directory + "/partial.csv"]).run(stdout=Collect, stderr=Collect)
+  assert_eq(missing.exit_code, 3)
+  guard @json.parse(missing.stdout_text()) is Array(absent) else { fail("invalid missing output") }
   assert_eq(absent.length(), 1)
   let last_result = lines[0].to_owned() + "\r\n" + lines[lines.length() - 2].to_owned() + "\r\n"
   @fs.write_text(directory + "/last-result.csv", last_result)
   assert_eq(command(["merge", directory + "/heat.plan.json", directory + "/last-result.csv", directory + "/partial.csv"]), csv)
-  let excess = @shell.Cmd("moon", ["run", "runner", "--", "merge", directory + "/heat.plan.json", directory + "/heat.results.csv", directory + "/last-result.csv", directory + "/absent.csv"]).output()
-  assert_eq(excess.exit_code(), 2)
-  assert_true(excess.stderr().contains("total result rows exceed plan size"))
-  let incomplete = @shell.Cmd("moon", ["run", "runner", "--", "analyze", directory + "/heat.plan.json", directory + "/partial.csv"]).output()
-  assert_eq(incomplete.exit_code(), 3)
-  assert_eq(incomplete.stdout(), "")
+  let excess = @process.Cmd("moon", ["run", "runner", "--", "merge", directory + "/heat.plan.json", directory + "/heat.results.csv", directory + "/last-result.csv", directory + "/absent.csv"]).run(stdout=Collect, stderr=Collect)
+  assert_eq(excess.exit_code, 2)
+  assert_true(excess.stderr_text().contains("total result rows exceed plan size"))
+  let incomplete = @process.Cmd("moon", ["run", "runner", "--", "analyze", directory + "/heat.plan.json", directory + "/partial.csv"]).run(stdout=Collect, stderr=Collect)
+  assert_eq(incomplete.exit_code, 3)
+  assert_eq(incomplete.stdout_text(), "")
   @fs.write_text(directory + "/duplicate.csv", csv + lines[1].to_owned() + "\r\n")
-  let duplicate = @shell.Cmd("moon", ["run", "runner", "--", "merge", directory + "/heat.plan.json", directory + "/duplicate.csv"]).output()
-  assert_eq(duplicate.exit_code(), 2)
-  assert_true(!duplicate.stderr().contains(directory))
+  let duplicate = @process.Cmd("moon", ["run", "runner", "--", "merge", directory + "/heat.plan.json", directory + "/duplicate.csv"]).run(stdout=Collect, stderr=Collect)
+  assert_eq(duplicate.exit_code, 2)
+  assert_true(!duplicate.stderr_text().contains(directory))
   @fs.write_binary(directory + "/bad-utf8.json", b"\xff")
-  let malformed = @shell.Cmd("moon", ["run", "runner", "--", "plan", directory + "/bad-utf8.json"]).output()
-  assert_eq(malformed.exit_code(), 74)
-  assert_true(!malformed.stderr().contains(directory))
+  let malformed = @process.Cmd("moon", ["run", "runner", "--", "plan", directory + "/bad-utf8.json"]).run(stdout=Collect, stderr=Collect)
+  assert_eq(malformed.exit_code, 74)
+  assert_true(!malformed.stderr_text().contains(directory))
   let study_text = @fs.read_text(directory + "/heat.study.json")
   @fs.write_binary(directory + "/bom.study.json", @utf8.encode(study_text, bom=true))
   assert_eq(command(["plan", directory + "/bom.study.json"]), @fs.read_text(directory + "/heat.plan.json"))
   @fs.write_text(directory + "/oversized.json", " ".repeat(16777217))
-  let oversized = @shell.Cmd("moon", ["run", "runner", "--", "plan", directory + "/oversized.json"]).output()
-  assert_eq(oversized.exit_code(), 2)
-  assert_true(oversized.stderr().contains("exceeds 16 MiB"))
+  let oversized = @process.Cmd("moon", ["run", "runner", "--", "plan", directory + "/oversized.json"]).run(stdout=Collect, stderr=Collect)
+  assert_eq(oversized.exit_code, 2)
+  assert_true(oversized.stderr_text().contains("exceeds 16 MiB"))
   println("CLI failure statuses verified: 2 invalid, 3 incomplete, 64 usage, 74 inaccessible input")
 }

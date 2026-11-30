@@ -6,9 +6,15 @@ Vexstride is a MoonBit library and local CLI for **Morris parameter screening**.
 
 面向数学建模与数值仿真：找出值得优先测准的参数，并检查参数影响是否稳定。核心计算由 MoonBit 完成，外部模型通过 CSV 接入。
 
+## Start here
+
+- **Run the CLI:** follow the three worked studies below, or [bring your own model](#bring-your-own-model).
+- **Use the library:** install [`Lyhdsba/vexstride@0.1.0`](https://mooncakes.io/docs/Lyhdsba/vexstride@0.1.0) and run the [standalone consumer](https://github.com/Lyhdsba/Vexstride/blob/main/consumer/README.md).
+- **Reproduce the checks:** see the [validation record](handbook/validation.md) for commands, reference comparisons and release evidence.
+
 ## Try the complete workflow
 
-Install [MoonBit](https://www.moonbitlang.com/download). The verified SDK is **moonc 0.10.20+65efd5b93 / moon 0.1.20261104**. No Python, Node.js or service account is needed for the library or CLI.
+Install [MoonBit](https://www.moonbitlang.com/download). This checkout uses **moonc 1.0.0-rc1+3c0520448 / moon 0.1.20261126**. CI installs the compiler revision recorded in `.moonbit-version`. No Python, Node.js or service account is needed for the library or CLI.
 
 From the repository root:
 
@@ -48,25 +54,23 @@ moon run runner -- plan study.json > plan.json
 moon run runner -- inputs plan.json > inputs.csv
 ```
 
-Run your own simulator, spreadsheet or numerical program once per input row. Preserve the `plan_id` and `run_id` fields and return one finite scalar per row:
+Run your simulator, spreadsheet or numerical program once per input row. For a quick round trip, use the synthetic score `2 * speed - 3 * length`. In a spreadsheet, the exported columns put speed and length in C and D, so enter `=2*C2-3*D2` for the first data row and fill down.
 
-```csv
-plan_id,run_id,value
-vs1-<full-plan-fingerprint>,t0-s0,12.5
-```
-
-Use the actual fingerprint from your input CSV. The abbreviated row above illustrates the format; it is not a valid result file.
+Export the first 48 data rows to `part-a.csv` and the other 48 to `part-b.csv`, both as UTF-8 CSV. Each file starts with `plan_id,run_id,value`. Copy the two identifiers from the input rows unchanged and place the calculated scores in `value`.
 
 ```sh
+moon run runner -- missing plan.json part-a.csv
 moon run runner -- missing plan.json part-a.csv part-b.csv
-moon run runner -- merge plan.json part-a.csv part-b.csv > results.csv
+moon run runner -- merge plan.json part-b.csv part-a.csv > results.csv
 moon run runner -- analyze plan.json results.csv > analysis.json
 moon run runner -- report plan.json results.csv > report.html
 ```
 
+Run these commands in order. The first deliberately returns exit code 3 and lists the 48 missing run IDs. The second prints `[]`. The merged output is in plan order even though the files were passed in reverse order. In `analysis.json`, expect 96 evaluations, signed μ of approximately 6 for speed and −12 for length, μ* of 6 and 12, and σ near zero. These values follow from the two slopes multiplied by their input range widths. Open `report.html` to see the same results.
+
 Files are read only. Redirect stdout to save outputs. Keep outputs separate from inputs: shell redirection can truncate a file before the command reads it. CLI diagnostics do not echo file paths. Use a UTF-8 terminal; Windows PowerShell 5 redirection may need explicit UTF-8 handling.
 
-The [exchange contract](handbook/exchange.md) defines encoding, limits, identities and exit codes. There is also a [tested MoonBit quick start](README.mbt.md). For downstream installation and a standalone library example, see [Using Vexstride from another module](https://github.com/Lyhdsba/Vexstride/blob/main/consumer/README.md).
+The [exchange contract](handbook/exchange.md) defines encoding, limits, identities and exit codes. For in-code usage, see the [tested MoonBit quick start](README.mbt.md).
 
 ## Interpret the result
 

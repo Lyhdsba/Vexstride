@@ -25,7 +25,7 @@ pub(all) struct Factor {
   upper : Double
 }
 pub fn Factor::equal(Self, Self) -> Bool
-pub fn Factor::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Factor::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Factor::not_equal(Self, Self) -> Bool
 pub fn Factor::to_json(Self) -> @json.Json
 pub fn Factor::to_repr(Self) -> @debug.Repr
@@ -37,7 +37,7 @@ pub(all) struct Observation {
   value : Double
 }
 pub fn Observation::equal(Self, Self) -> Bool
-pub fn Observation::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Observation::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Observation::not_equal(Self, Self) -> Bool
 pub fn Observation::to_json(Self) -> @json.Json
 pub fn Observation::to_repr(Self) -> @debug.Repr
@@ -50,7 +50,7 @@ pub(all) struct Plan {
   runs : Array[Run]
 }
 pub fn Plan::equal(Self, Self) -> Bool
-pub fn Plan::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Plan::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Plan::not_equal(Self, Self) -> Bool
 pub fn Plan::to_json(Self) -> @json.Json
 pub fn Plan::to_repr(Self) -> @debug.Repr
@@ -64,7 +64,7 @@ pub(all) struct Run {
   values : Array[Double]
 }
 pub fn Run::equal(Self, Self) -> Bool
-pub fn Run::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Run::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Run::not_equal(Self, Self) -> Bool
 pub fn Run::to_json(Self) -> @json.Json
 pub fn Run::to_repr(Self) -> @debug.Repr
@@ -78,7 +78,7 @@ pub(all) struct Study {
 }
 pub fn Study::equal(Self, Self) -> Bool
 pub fn Study::evaluations(Self) -> Int32 raise Problem
-pub fn Study::from_json(@json.Json, @json.JsonPath) -> Self raise @json.JsonDecodeError
+pub fn Study::from_json(@json.Json, @json.DecodeContext) -> Self raise @json.JsonDecodeError
 pub fn Study::not_equal(Self, Self) -> Bool
 pub fn Study::to_json(Self) -> @json.Json
 pub fn Study::to_repr(Self) -> @debug.Repr

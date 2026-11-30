@@ -49,3 +49,17 @@ test "malformed results and duplicate JSON keys reject" {
     _ => fail("duplicate key accepted")
   }
 }
+
+///|
+test "study JSON permits at most sixteen container levels" {
+  let study = "{\"factors\":[{\"id\":\"x\",\"name\":\"X\",\"unit\":\"\",\"lower\":0,\"upper\":1}],\"levels\":4,\"trajectories\":2,\"seed\":1,\"extra\":"
+  let at_limit = study + "[".repeat(15) + "0" + "]".repeat(15) + "}"
+  let over_limit = study + "[".repeat(16) + "0" + "]".repeat(16) + "}"
+  assert_eq(@exchange.study_from_json(at_limit).levels, 4)
+  try @exchange.study_from_json(over_limit) catch {
+    @spec.Invalid(message) =>
+      assert_eq(message, "invalid JSON, duplicate keys or excessive nesting")
+  } noraise {
+    _ => fail("over-deep study accepted")
+  }
+}

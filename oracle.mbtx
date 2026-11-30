@@ -1,7 +1,7 @@
 ----
 import {
   "moonbitlang/core/async",
-  "moonbitlang/core/async/shell",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/json",
   "moonbitlang/core/string",
@@ -46,13 +46,13 @@ async fn main {
     @fs.write_text(prefix + ".X.txt", matrix.to_string())
     @fs.write_text(prefix + ".Y.txt", outputs.to_string())
     @fs.write_text(prefix + ".params.txt", parameters.to_string())
-    let reference = @shell.Cmd(python, [
+    let reference = @process.Cmd(python, [
       "-m", "SALib.analyze.morris", "-p", prefix + ".params.txt",
       "-X", prefix + ".X.txt", "-Y", prefix + ".Y.txt",
       "-l", levels.to_int().to_string(), "-s", "7919", "-r", "200",
-    ]).output()
-    if reference.exit_code() != 0 { fail("SALib reference run failed") }
-    @fs.write_text(prefix + ".SALib.txt", reference.stdout())
+    ]).run(stdout=Collect, stderr=Collect)
+    if reference.exit_code != 0 { fail("SALib reference run failed") }
+    @fs.write_text(prefix + ".SALib.txt", reference.stdout_text())
     let report = @json.parse(@fs.read_text(prefix + ".report.json"))
     guard report is { "metrics": Array(metrics), .. } else { fail("missing metrics") }
     let mut compared = 0
@@ -61,7 +61,7 @@ async fn main {
         "id": String(id), "mu": Number(mu, ..), "mu_star": Number(mu_star, ..), "sigma": Number(sigma, ..), ..
       } else { fail("invalid metric") }
       let mut matched = false
-      for line in reference.stdout().split("\n") {
+      for line in reference.stdout_text().split("\n") {
         let cells = line.to_owned().replace_all(old="\t", new=" ").split(" ").filter(s => !s.is_empty()).to_array()
         if cells.length() == 5 && cells[0] == id {
           let actual = [@string.parse_double(cells[1]), @string.parse_double(cells[2]), @string.parse_double(cells[3])]
